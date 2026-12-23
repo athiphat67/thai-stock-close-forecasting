@@ -46,7 +46,7 @@ class Deploy(unittest.TestCase):
                 if name == "bars_1m":
                     late |= (when == day) & (t[col].str[11:16] > "13:00")
                 self.assertTrue(late.any())
-                t.loc[late, ["open", "close"]] *= 3                       # absurd future values
+                t.loc[late, ["open", "close"]] *= [3, 5]                  # absurd future values; two factors so ratios move too
                 t.to_csv(Path(d) / f"{name}.csv", index=False)
             for rnd in ("morning", "afternoon"):
                 for sym in ("KBANK", "ADVANC"):
