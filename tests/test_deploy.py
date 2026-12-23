@@ -50,7 +50,10 @@ class Deploy(unittest.TestCase):
                 t.to_csv(Path(d) / f"{name}.csv", index=False)
             for rnd in ("morning", "afternoon"):
                 for sym in ("KBANK", "ADVANC"):
-                    self.assertEqual(live.features(self.inputs, sym, day, rnd), live.features(Path(d), sym, day, rnd))
+                    for clean, spoiled in zip(live.features(self.inputs, sym, day, rnd), live.features(Path(d), sym, day, rnd)):
+                        self.assertEqual(clean.keys(), spoiled.keys())
+                        for k in clean:   # not exact: summation order differs by about 1e-16 on Linux
+                            self.assertAlmostEqual(clean[k], spoiled[k], places=12, msg=f"{rnd} {sym} {k}")
 
     def test_live_features_match_training_table(self):
         day = self.cal[-1]
